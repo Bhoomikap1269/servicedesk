@@ -22,7 +22,7 @@ services:
     environment:
       DATABASE_URL: postgres://servicedesk:servicedesk@db:5432/servicedesk
       JWT_SECRET: local-compose-secret-change-me
-      CORS_ORIGIN: http://localhost:8080
+      CORS_ORIGIN: http://localhost:3000
       RUN_MIGRATIONS_ON_START: "true"
     ports: ["4000:4000"]
     depends_on:
@@ -31,7 +31,7 @@ services:
 
   web:
     build: ./frontend
-    ports: ["8080:80"]
+    ports: ["3000:80"]
     depends_on: [api]
 
 volumes:
