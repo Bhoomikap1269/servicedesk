@@ -30,6 +30,7 @@ export interface TicketEvent {
 
 export interface ListFilter {
   status?: Status;
+  priority?: Priority;
   requesterId?: number; // set for requesters so they only see their own tickets
   assigneeId?: number;
   limit: number;
@@ -48,6 +49,10 @@ export async function list(filter: ListFilter): Promise<{ items: Ticket[]; total
   if (filter.status) {
     params.push(filter.status);
     where.push(`t.status = $${params.length}`);
+  }
+  if (filter.priority) {
+    params.push(filter.priority);
+    where.push(`t.priority = $${params.length}`);
   }
   if (filter.requesterId !== undefined) {
     params.push(filter.requesterId);

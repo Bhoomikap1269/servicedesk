@@ -15,6 +15,7 @@ const idParam = z.coerce.number().int().positive();
 
 const listQuery = z.object({
   status: z.enum(STATUSES).optional(),
+  priority: z.enum(PRIORITIES).optional(),
   mine: z.enum(['assigned']).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
@@ -52,6 +53,7 @@ ticketsRouter.get('/', authorize('ticket:read:own'), async (req, res, next) => {
     const seesAll = can(req.user!.role, 'ticket:read:all');
     const result = await tickets.list({
       status: q.status,
+      priority: q.priority,
       requesterId: seesAll ? undefined : req.user!.sub,
       assigneeId: q.mine === 'assigned' ? req.user!.sub : undefined,
       limit: q.pageSize,

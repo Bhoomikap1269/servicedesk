@@ -59,9 +59,10 @@ export const api = {
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: JSON.stringify({ email, name, password }) }),
   me: () => request<{ user: User }>('/api/auth/me'),
 
-  listTickets: (params: { status?: Status | ''; page?: number; mine?: boolean }) => {
+  listTickets: (params: { status?: Status | ''; priority?: Priority | ''; page?: number; mine?: boolean }) => {
     const q = new URLSearchParams();
     if (params.status) q.set('status', params.status);
+    if (params.priority) q.set('priority', params.priority);
     if (params.page) q.set('page', String(params.page));
     if (params.mine) q.set('mine', 'assigned');
     return request<{ items: Ticket[]; total: number; page: number; pageSize: number }>(`/api/tickets?${q}`);

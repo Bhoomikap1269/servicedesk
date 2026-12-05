@@ -35,7 +35,7 @@ Body: `{ email, password }`
 ## Tickets 🔒
 
 ### `GET /api/tickets`
-Query: `status` (open, in_progress, resolved, closed), `mine=assigned`, `page` (default 1), `pageSize` (1 to 100, default 20).
+Query: `status` (open, in_progress, resolved, closed), `priority` (low, medium, high), `mine=assigned`, `page` (default 1), `pageSize` (1 to 100, default 20).
 Requesters only get their own tickets.
 `200` → `{ items: Ticket[], total, page, pageSize }`
 

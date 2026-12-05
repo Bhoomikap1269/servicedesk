@@ -75,7 +75,7 @@ npm test                     # React Testing Library: login flow, ticket form
 | Suite | What it covers | Count |
 |---|---|---|
 | Backend unit | Role permissions, status transitions, JWT tampering/expiry, auth middleware | 23 |
-| Backend integration | Every endpoint end to end against Postgres: auth, row-level access, workflow, audit order, pagination, admin rules | 14 |
+| Backend integration | Every endpoint end to end against Postgres: auth, row-level access, workflow, audit order, filters, pagination, admin rules | 15 |
 | Frontend | Redirect when signed out, error display, login + token handling, ticket form | 4 |
 
 ## CI/CD

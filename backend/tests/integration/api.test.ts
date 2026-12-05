@@ -150,6 +150,24 @@ describe('tickets (REQ-04 .. REQ-07)', () => {
     expect(page2.body).toMatchObject({ total: 5, page: 2, pageSize: 2 });
     expect(page2.body.items).toHaveLength(2);
   });
+
+  it('filters by priority, alone and combined with status', async () => {
+    const r = await makeUser('requester');
+    const agent = await makeUser('agent');
+    for (const priority of ['high', 'high', 'low', 'medium']) {
+      await request(app).post('/api/tickets').set(auth(r.token)).send({ title: `A ${priority} one`, priority });
+    }
+    await request(app).patch('/api/tickets/1/status').set(auth(agent.token)).send({ status: 'in_progress' });
+
+    const high = await request(app).get('/api/tickets?priority=high').set(auth(agent.token)).expect(200);
+    expect(high.body.total).toBe(2);
+    expect(high.body.items.every((t: { priority: string }) => t.priority === 'high')).toBe(true);
+
+    const highOpen = await request(app).get('/api/tickets?priority=high&status=open').set(auth(agent.token));
+    expect(highOpen.body.total).toBe(1);
+
+    await request(app).get('/api/tickets?priority=urgent').set(auth(agent.token)).expect(400);
+  });
 });
 
 describe('user admin (REQ-08)', () => {

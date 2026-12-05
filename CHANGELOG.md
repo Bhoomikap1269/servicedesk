@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Filter the ticket list by priority, on its own or with status (REQ-06)
+
 ## 1.0.0
 
 - Auth: register, login, JWT, `/me` (REQ-01, REQ-02)
