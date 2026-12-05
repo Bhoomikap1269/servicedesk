@@ -12,20 +12,21 @@ export function TicketsPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [status, setStatus] = useState<Status | ''>('');
+  const [priority, setPriority] = useState<Priority | ''>('');
   const [mine, setMine] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
 
   const load = useCallback(() => {
     api
-      .listTickets({ status, page, mine })
+      .listTickets({ status, priority, page, mine })
       .then((r) => {
         setItems(r.items);
         setTotal(r.total);
         setPageSize(r.pageSize);
       })
       .catch((e) => setError(e.message));
-  }, [status, page, mine]);
+  }, [status, priority, page, mine]);
 
   useEffect(load, [load]);
 
@@ -66,6 +67,22 @@ export function TicketsPage() {
                 {STATUS_LABEL[s]}
               </option>
             ))}
+          </select>
+        </label>
+        <label>
+          Priority{' '}
+          <select
+            aria-label="Filter by priority"
+            value={priority}
+            onChange={(e) => {
+              setPriority(e.target.value as Priority | '');
+              setPage(1);
+            }}
+          >
+            <option value="">All</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
           </select>
         </label>
         {isStaff && (
