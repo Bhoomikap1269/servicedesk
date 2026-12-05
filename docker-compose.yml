@@ -1,0 +1,38 @@
+# Runs the whole stack locally: Postgres, the API, and the web app behind nginx.
+#   docker compose up --build
+#   docker compose exec api node dist/db/seed.js   (optional demo users)
+# Then open http://localhost:8080
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: servicedesk
+      POSTGRES_PASSWORD: servicedesk
+      POSTGRES_DB: servicedesk
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U servicedesk"]
+      interval: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://servicedesk:servicedesk@db:5432/servicedesk
+      JWT_SECRET: local-compose-secret-change-me
+      CORS_ORIGIN: http://localhost:8080
+      RUN_MIGRATIONS_ON_START: "true"
+    ports: ["4000:4000"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
