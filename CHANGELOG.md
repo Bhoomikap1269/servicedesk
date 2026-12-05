@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- `promote.js` script to set a user's role from the command line, for creating the first admin in an environment
+- Deployment guide updated with what the real AWS deploy needed: OIDC immutable `sub` claims, all ALB zones enabled, CloudFront routing for `/api`, SPA routing with a CloudFront Function
+- README: live demo link, screenshots, deploy notes
+
 ## 1.1.0
 
 - Filter the ticket list by priority, on its own or with status (REQ-06)

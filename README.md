@@ -8,6 +8,12 @@ I built it to practice the whole path a feature takes: requirement, design, code
 
 ![CI](https://github.com/Bhoomikap1269/servicedesk/actions/workflows/ci.yml/badge.svg)
 
+**Live demo:** https://d2yv8d7jf3ggmc.cloudfront.net (register to try it as a requester; I take it down between demos to save cost, so it may be offline)
+
+| Ticket list | Ticket detail with history |
+|---|---|
+| ![Ticket list](docs/screenshots/tickets.png) | ![Ticket detail](docs/screenshots/ticket-detail.png) |
+
 ## What it does
 
 | Role | Can do |
@@ -44,7 +50,7 @@ docker compose up --build
 docker compose exec api node dist/db/seed.js   # demo users
 ```
 
-Open http://localhost:8080 and sign in as `admin@example.com`, `agent@example.com` or `requester@example.com` with `Password123!`.
+Open http://localhost:3000 and sign in as `admin@example.com`, `agent@example.com` or `requester@example.com` with `Password123!`.
 
 **Without Docker (for development):**
 
@@ -84,6 +90,13 @@ npm test                     # React Testing Library: login flow, ticket form
 - **`deploy.yml`** runs after CI passes on `main`. It pushes the API image to ECR, rolls it out to ECS Fargate and waits for the service to be healthy, then ships the web build to S3 and invalidates CloudFront. It finishes with a smoke test on `/health/ready`. AWS access uses GitHub OIDC, so no AWS keys are stored in the repo.
 
 Setup steps for the AWS side are in [docs/deployment-aws.md](docs/deployment-aws.md).
+
+### Things I ran into deploying it
+
+- **OIDC login refused.** The first deploy failed with `Not authorized to perform sts:AssumeRoleWithWebIdentity`. GitHub switched new repositories to an immutable `sub` claim format in 2026 that includes owner and repo IDs, and my trust policy only matched the old name-based format. I changed the condition to accept both, still pinned to my account ID, this repo, and the `production` environment.
+- **Slow first rollout.** ECS kept replacing tasks with "Target is in an Availability Zone that is not enabled for the load balancer." The service spread tasks across every default subnet, but the ALB only had two zones enabled. Enabling all zones fixed it.
+- **HTTPS page, HTTP API.** The front end on CloudFront is HTTPS and the ALB is HTTP, so browsers would block the calls. Routing `/api/*` through CloudFront to the ALB put everything on one HTTPS origin and made CORS a non-issue.
+- **SPA routes vs. API errors.** I used a CloudFront Function to send extension-less paths to `index.html` instead of custom error pages, because error pages would also swallow the API's real 404s.
 
 ## Traceability
 
